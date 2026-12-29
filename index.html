@@ -1,347 +1,222 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Rockfall</title>
-<meta name="claude:search" content="Rockfall is an illustrated board game for two to four players: roll a die, race five climbers up a mountain trail, bump rivals back to camp and drop boulders in their way. Play against the computer at three levels, with friends on one screen, or online with a table code. A race and blockade game in the family of Barricade and Malefiz, with its own board and art.">
+<title>Hedge Dash</title>
+<meta name="claude:search" content="Hedge Dash is an illustrated two-player strategy board game. A fox and a badger race across a garden of stone slabs, and each turn you either step or plant a hedge to lengthen your rival's path. Play the computer at three levels, a friend on the same screen, or online with a table code. A wall-placing race in the family of Quoridor and Barricade, with its own art.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Titan+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Figtree:wght@500;700;800&display=swap">
 <style>
-:root{color-scheme:light;--ink:#0d3541;--paper:#fff8e6;--red:#d9381e;--sky:#7fcfd6;--line:#0d354126}
+:root{color-scheme:light;--ink:#2b2348;--paper:#fffaf0;--fox:#d9481c;--badger:#2a5fc4;--sun:#f9c93c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:linear-gradient(#66c3cf,#c9ebdf 46%,#fff0c9 62%,#1f6b52 78%);color:var(--ink);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden}
-h1,h2,.big{font-family:"Titan One",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0}
+body{margin:0;background:var(--sun);color:var(--ink);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,.big{font-family:Chango,Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0}
 #app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px;position:relative}
 header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 16px;z-index:3}
-header h1{font-size:30px;margin-right:auto}
-#stage{position:relative;padding:0 8px 8px}
-#board{position:absolute;inset:0 8px 8px;width:calc(100% - 16px);height:calc(100% - 8px);overflow:visible;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-#panel{z-index:2;align-self:center;margin:0 16px 16px 0;background:var(--paper);border-radius:22px;padding:20px;box-shadow:0 8px 0 #0d354133;max-height:calc(100% - 16px);overflow:auto}
-button{font:700 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);border:0;border-radius:14px;min-height:44px;padding:10px 16px;background:#0d354114;cursor:pointer}
-button:hover{background:#0d354124}
-button:disabled{opacity:.45;cursor:default}
-button.go{background:var(--red);color:#fff;width:100%;box-shadow:0 4px 0 #96230f;min-height:52px;font-size:18px}
-button.go:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #96230f}
-header button{white-space:nowrap;background:#fff8e6d9;padding:8px 14px}
-:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 6px var(--ink)}
+header h1{font-size:28px;margin-right:auto;white-space:nowrap}
+#stage{position:relative}
+#board{position:absolute;inset:0 12px 12px;width:calc(100% - 24px);height:calc(100% - 12px);overflow:visible;user-select:none;-webkit-user-select:none;touch-action:none}
+#panel{z-index:2;align-self:center;margin:0 16px 16px 0;background:var(--paper);border-radius:22px;padding:20px;box-shadow:0 8px 0 #2b234826;max-height:calc(100% - 16px);overflow:auto}
+button{font:700 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);border:0;border-radius:14px;min-height:44px;padding:10px 16px;background:#2b234814;cursor:pointer}
+button:hover{background:#2b234826}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--ink);color:#fff;width:100%;min-height:52px;font-size:18px}button.go:not(:disabled):hover{background:#443a6b}
+header button{background:#fffaf0d9;padding:8px 14px;white-space:nowrap}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .mode{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;width:100%;text-align:left;margin-top:10px;padding:10px 12px}
-.mode svg{width:52px;height:52px}
-.mode b{display:block;font-size:18px}.mode span{font-weight:500;font-size:14px}
-#panel h2{font-size:26px;margin-bottom:10px}
-#panel p{margin:8px 0}
+.mode svg{width:52px;height:52px}.mode b{display:block;font-size:18px}.mode span{font-weight:500;font-size:14px}
+#panel h2{font-size:25px;margin-bottom:10px}#panel p{margin:8px 0}
 fieldset{border:0;padding:0;margin:14px 0}legend,label{font-weight:700;font-size:15px;padding:0;margin-bottom:6px;display:block}
-.seg{display:flex;gap:6px}.seg button{flex:1;padding:8px 4px}
-.seg [aria-pressed=true]{background:var(--ink);color:#fff}
-input{font:500 16px Figtree,system-ui,sans-serif;width:100%;min-height:44px;border:2px solid #0d354155;border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink)}
-.nm{display:flex;gap:8px;align-items:center;margin-bottom:8px}.nm svg{width:36px;height:40px;flex:none}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:8px 4px}.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+input{font:500 16px Figtree,system-ui,sans-serif;width:100%;min-height:44px;border:2px solid #2b234855;border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink)}
+.nm{display:flex;gap:8px;align-items:center;margin-bottom:8px}.nm svg{width:44px;height:44px;flex:none}
 .row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
-.code{font-size:46px;text-align:center;background:#fff;border-radius:14px;padding:12px;letter-spacing:.08em}
+.code{font-size:44px;text-align:center;background:#fff;border-radius:14px;padding:12px;letter-spacing:.06em}
 .err{color:#a3240d;font-weight:700}
-#seats{display:grid;gap:4px;margin-bottom:12px}
-.seat{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:12px;font-weight:700}
-.seat svg{width:30px;height:34px;flex:none}.seat span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seat small{margin-left:auto;font-size:13px;white-space:nowrap;font-weight:500}
-.seat.on{background:var(--c);color:var(--t)}
-#turn{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center}
-#say{font-weight:700;font-size:17px;min-height:3em;display:flex;align-items:center}
-#die{width:88px;height:88px;padding:0;background:none!important;perspective:420px;border-radius:18px}
-#die:disabled{opacity:1}
-#cube{display:block;width:64px;height:64px;margin:12px;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.3,1.1)}
-#cube i{position:absolute;inset:0;background:#fff;border-radius:12px;border:2px solid #d5cdb8;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px;backface-visibility:hidden}
-#cube u{width:12px;height:12px;border-radius:50%;background:var(--ink);place-self:center}
-#die.ready #cube i{border-color:var(--red)}#die.ready{animation:nudge 1.6s infinite}
-@keyframes nudge{0%,70%,100%{transform:none}78%{transform:rotate(-7deg)}86%{transform:rotate(7deg)}}
+#seats{display:grid;gap:8px}
+.seat{display:grid;grid-template-columns:44px 1fr;gap:0 10px;align-items:center;padding:8px 12px;border-radius:16px;border:3px solid transparent}
+.seat svg.f{width:44px;height:44px;grid-row:span 2}.seat span{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat small{font-size:14px}.seat.on{border-color:var(--c);background:#fff}
+.pips{display:flex;gap:3px;height:12px;margin-top:3px;grid-column:1/-1}.pips i{flex:1;border-radius:5px;background:#2e8b4a}.pips i.no{background:#2b23481f}
+#say{font-weight:700;font-size:17px;margin:14px 0 4px;min-height:1.5em}
 dialog{border:0;border-radius:22px;background:var(--paper);color:var(--ink);max-width:540px;width:calc(100% - 32px);padding:24px;max-height:88%}
-dialog::backdrop{background:#0d3541b3}dialog h2{font-size:30px}dialog li{margin:8px 0}dialog ul{padding-left:20px}
-.pc{transition:transform .17s ease-out}.pc>g{transition:transform .17s}
-.can{cursor:pointer}.can>g{animation:hop .8s infinite alternate ease-in-out}
-@keyframes hop{to{transform:translateY(-9px)}}
-.ring{fill:none;stroke:#fff;stroke-width:5}.pc .ring{display:none}.pc.can .ring,.pc.sel .ring{display:block}.sel .ring{stroke:#ffde59;stroke-width:8}
-.tg{cursor:pointer;outline:none}.tg .a{fill:#fff;stroke:var(--red);stroke-width:6;opacity:.92}.tg:hover .a,.tg:focus-visible .a{fill:#ffde59}
-.tg.b .a{opacity:.55;stroke:var(--ink);stroke-width:4}.tg.b:hover .a,.tg.b:focus-visible .a{opacity:1}
-.held>g{transform:translateY(-52px)}
-.cloud{animation:drift 60s linear infinite alternate}@keyframes drift{to{transform:translateX(180px)}}
-#flag{animation:wave 1.4s infinite alternate ease-in-out;transform-origin:500px 84px}@keyframes wave{to{transform:skewY(7deg)}}
-.cf{position:fixed;top:-20px;width:10px;height:16px;z-index:9;pointer-events:none;animation:fall 3s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(900deg)}}
+dialog::backdrop{background:#2b2348b3}dialog h2{font-size:28px}dialog li{margin:8px 0}dialog ul{padding-left:20px}
+.pawn{transition:transform .28s cubic-bezier(.3,1.4,.6,1);pointer-events:none}
+.up .bob{animation:bob .9s infinite alternate ease-in-out}@keyframes bob{to{transform:translateY(-7px)}}
+.dot{cursor:pointer}.dot circle{fill:var(--c);opacity:.35}.dot:hover circle,.dot:focus-visible circle{opacity:.75}
+.hedge.new>g{animation:grow .4s cubic-bezier(.3,1.6,.6,1)}@keyframes grow{from{transform:scale(.1)}}
+#ghost{pointer-events:none;opacity:.72}#ghost.bad{filter:grayscale(1) brightness(.9);opacity:.6}
+.cf{position:fixed;top:-20px;width:14px;height:14px;border-radius:50% 0;z-index:9;pointer-events:none;animation:fall 3s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(800deg)}}
 @media(max-width:819px){
  #app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
- header{padding:8px 12px}header{gap:6px}header h1{font-size:22px}header button{padding:8px 11px;font-size:15px}
- #panel{margin:0;border-radius:22px 22px 0 0;padding:14px 16px;max-height:62vh;align-self:end;box-shadow:none}
- #seats{grid-template-columns:1fr 1fr;margin-bottom:6px}.seat{padding:3px 8px;font-size:14px}.seat svg{width:22px;height:26px}
- #turn{max-width:480px;margin:auto}.mode{margin-top:6px;padding:6px 10px}.mode svg{width:40px;height:40px}
+ header{padding:8px 12px;gap:6px}header h1{font-size:19px}header button{padding:8px 11px;font-size:15px}
+ #board{inset:0 6px 6px;width:calc(100% - 12px);height:calc(100% - 6px)}
+ #panel{margin:0;border-radius:22px 22px 0 0;padding:14px 16px;max-height:60vh;align-self:end;box-shadow:none}
+ #seats.g{grid-template-columns:1fr 1fr}.seat{padding:5px 8px}.seat svg.f{width:34px;height:34px}.g .seat{grid-template-columns:34px 1fr}.pips{height:8px}
+ #say{margin:8px 0 0}.mode{margin-top:6px;padding:6px 10px}.mode svg{width:42px;height:42px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app">
-<header><h1>Rockfall</h1><button id="bHome" hidden>Menu</button><button id="bRules">Rules</button><button id="bSound" aria-label="Sound" aria-pressed="true"></button><claude-share></claude-share></header>
-<main id="stage"><svg id="board" viewBox="0 40 1000 1100" role="group" aria-label="Mountain board"></svg></main>
-<section id="panel" aria-live="polite"></section>
+<header><h1>Hedge Dash</h1><button id="bHome" hidden>Menu</button><button id="bRules">Rules</button><button id="bSound" aria-label="Sound"></button><claude-share></claude-share></header>
+<main id="stage"><svg id="board" role="group" aria-label="Garden board"></svg></main>
+<section id="panel"></section>
 </div>
 <dialog id="rules"><h2>How to play</h2>
-<p>First team to put one climber on the summit wins.</p>
-<ul><li>Roll, then move one climber exactly that many steps, in any direction. You can't double back within a move.</li>
-<li>Climbers can pass each other. Boulders stop everyone.</li>
-<li>Land exactly on a boulder and you pick it up, then put it on any free step above the lowest trail. Huts and the summit are off limits.</li>
-<li>Land exactly on a rival and they go back to camp. Climbers in a hut are safe.</li>
-<li>A six earns another roll.</li>
-<li>If you can move, you must. If you can't, your turn passes. The summit needs an exact roll.</li></ul>
-<p>Keyboard: press R to roll, Tab to a climber or step, Enter to choose.</p>
+<p>Be first to reach the far side of the garden.</p>
+<ul><li>Each turn, either step to the next slab (not diagonally) or plant one hedge.</li>
+<li>A hedge is two slabs long and blocks both animals. Once planted, it stays.</li>
+<li>Hedges can't overlap or cross, and you must always leave both animals some way through.</li>
+<li>Nose to nose? You can jump over your rival. If a hedge or the garden's edge is behind them, step round to either side.</li>
+<li>You start with 10 hedges on the full garden, or 7 on the small one.</li></ul>
+<p><b>Mouse:</b> click a marked slab to step, or point at a gap and click to plant. <b>Touch:</b> tap a gap, adjust the hedge, then press Plant.</p>
+<p><b>Keyboard:</b> arrows step. Press H for a hedge, arrows to move it, R to turn it, Enter to plant, Escape to cancel.</p>
 <button class="go" id="bClose">Got it</button></dialog>
-<script id="engine">
-// ---- Rules engine and computer player (no DOM; the tests run this block in Node) ----
-const ROWS=[[0,1,2,3,4,5,6,7,8,9,10,11,12],[0,6,12],[0,1,2,3,4,5,6,7,8,9,10,11,12],[3,9],[2,3,4,5,6,7,8,9,10],[2,6,10],[2,3,4,6,8,9,10],[4,6,8],[4,5,6,7,8],[4,8],[4,5,6,7,8],[6],[6],[6]];
-const NODES=[],AT={};
-ROWS.forEach((r,y)=>r.forEach(x=>{AT[x+','+y]=NODES.length;NODES.push({x,y,nb:[]})}));
-NODES.forEach(n=>[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const m=AT[(n.x+a)+','+(n.y+b)];if(m!==undefined)n.nb.push(m)}));
-const N=NODES.length,at=(x,y)=>AT[x+','+y],TOP=at(6,13);
-const START=[at(1,0),at(4,0),at(8,0),at(11,0)];
-const HUT=new Set([at(0,2),at(12,2),at(3,6),at(9,6),at(6,8)]);
-const ROCKS=[at(3,3),at(9,3),at(2,5),at(6,5),at(10,5),at(4,7),at(8,7),at(4,9),at(8,9),at(6,11)];
-const CAMPS={2:[0,3],3:[0,1,3],4:[0,1,2,3]};
-function newState(players,first=0){return{n:1,players,turn:first,first,phase:'roll',die:0,pos:players.map(()=>[-1,-1,-1,-1,-1]),rocks:[...ROCKS],winner:-1,last:null}}
-const clone=s=>({...s,pos:s.pos.map(p=>[...p]),rocks:[...s.rocks]});
-function who(s,v){for(let p=0;p<s.pos.length;p++){const c=s.pos[p].indexOf(v);if(c>=0)return[p,c]}return null}
-function movesFor(s,p,die){
-  const out=[],rocks=new Set(s.rocks);let camp=false;
-  s.pos[p].forEach((from,c)=>{
-    if(from<0){if(camp)return;camp=true}
-    const seen=new Set();
-    const go=(v,path)=>{
-      if(path.length===die){
-        if(seen.has(v))return;const w=who(s,v);
-        if(w&&(w[0]===p||HUT.has(v)))return;
-        seen.add(v);out.push({c,to:v,path});return}
-      if(rocks.has(v)&&path.length)return;
-      for(const m of NODES[v].nb)if(m!==from&&!path.includes(m))go(m,[...path,m])};
-    if(from<0)go(START[s.players[p].camp],[START[s.players[p].camp]]);else go(from,[])});
-  return out}
-const placesFor=s=>NODES.map((n,i)=>i).filter(i=>NODES[i].y>0&&i!==TOP&&!HUT.has(i)&&!s.rocks.includes(i)&&!who(s,i));
-function endTurn(s){s.phase='roll';if(s.die!==6)s.turn=(s.turn+1)%s.players.length}
-function doRoll(s,die){s=clone(s);s.n++;s.die=die;s.phase='move';s.last={t:'roll'};return s}
-function doPass(s){s=clone(s);s.n++;s.last={t:'pass',p:s.turn};endTurn(s);return s}
-function doMove(s,m){
-  s=clone(s);s.n++;const p=s.turn,w=who(s,m.to),r=s.rocks.indexOf(m.to);
-  if(w)s.pos[w[0]][w[1]]=-1;
-  s.pos[p][m.c]=m.to;s.last={t:'move',p,c:m.c,path:m.path,hit:w};
-  if(m.to===TOP){s.phase='over';s.winner=p}
-  else if(r>=0){s.rocks.splice(r,1);s.phase='rock'}
-  else endTurn(s);
-  return s}
-function doPlace(s,v){s=clone(s);s.n++;s.last={t:'rock',p:s.turn,to:v};s.rocks.push(v);endTurn(s);return s}
-// Steps to the summit from every node, counting a boulder as a few extra steps.
-function dists(s){
-  const w=new Float64Array(N).fill(1),d=new Float64Array(N).fill(1e9);s.rocks.forEach(r=>w[r]=5);d[TOP]=0;
-  const q=[TOP];
-  for(let i=0;i<q.length;i++){const v=q[i];for(const m of NODES[v].nb){const k=d[v]+w[v];if(k<d[m]){d[m]=k;q.push(m)}}}
-  return d}
-function evaluate(s,me){
-  if(s.winner>=0)return s.winner===me?1000:-1000;
-  const d=dists(s);
-  const v=s.pos.map((ps,p)=>{const a=ps.map(x=>x<0?d[START[s.players[p].camp]]+3:d[x]).sort((a,b)=>a-b);return -(a[0]+.4*a[1]+.15*a[2]+.05*(a[3]+a[4]))});
-  let worst=-1e9,sum=0;v.forEach((x,p)=>{if(p!==me){worst=Math.max(worst,x);sum+=x}});
-  return v[me]-.8*worst-.2*sum/(v.length-1)}
-function bestPlace(s,me,level='hard'){
-  const a=placesFor(s).map(v=>({v,e:evaluate(doPlace(s,v),me)+Math.random()*.01})).sort((x,y)=>y.e-x.e);
-  return a[Math.floor(Math.random()*a.length*({easy:.6,medium:.12}[level]||0))].v}
-function chooseMove(s,level){
-  const me=s.turn,ms=movesFor(s,me,s.die);if(!ms.length)return null;
-  const win=ms.find(m=>m.to===TOP);if(win)return win;
-  if(Math.random()<({easy:.5,medium:.2}[level]||0))return ms[Math.floor(Math.random()*ms.length)];
-  const c=ms.map(m=>{let t=doMove(s,m);if(t.phase==='rock')t=doPlace(t,bestPlace(t,me));return{m,t,e:evaluate(t,me)+Math.random()*.01}}).sort((a,b)=>b.e-a.e);
-  if(level!=='hard')return c[0].m;
-  let best=null;
-  for(const k of c.slice(0,10)){
-    // Average over the next roll, letting whoever is next make their best reply.
-    let e=0;const q=k.t.turn;
-    for(let die=1;die<=6;die++){
-      const r=movesFor(k.t,q,die);if(!r.length){e+=k.e;continue}
-      let bv=-1e9,mine=0;const b=doRoll(k.t,die);
-      for(const m of r){const u=doMove(b,m),x=evaluate(u,q)+(u.phase==='rock'?2:0);if(x>bv){bv=x;mine=evaluate(u,me)-(u.phase==='rock'&&q!==me?2:0)}}
-      e+=mine}
-    e/=6;if(!best||e>best.e)best={e,m:k.m}}
-  return best.m}
-// Online states come from another browser, so check their shape before using them.
-function validState(s){
-  const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
-  try{const k=s.players.length;
-    return int(k,2,4)&&s.players.every(p=>int(p.camp,0,3))&&int(s.n,1,1e9)&&int(s.turn,0,k-1)&&int(s.die,0,6)&&int(s.winner,-1,k-1)
-      &&['roll','move','rock','over'].includes(s.phase)&&s.pos.length===k&&s.pos.every(p=>p.length===5&&p.every(v=>int(v,-1,N-1)))
-      &&s.rocks.length<=10&&s.rocks.every(v=>int(v,0,N-1))
-      &&(!s.last||s.last.t!=='move'||(int(s.last.p,0,k-1)&&int(s.last.c,0,4)&&s.last.path.length<=6&&s.last.path.every(v=>int(v,0,N-1))))}
-  catch{return false}}
-</script>
+<script src="engine.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms));
-const TEAM=[{n:'Red',c:'#e2402b',d:'#a82613',t:'#fff'},{n:'Yellow',c:'#ffc62b',d:'#cf8f06',t:'#0d3541'},{n:'Violet',c:'#7a48d8',d:'#4f259f',t:'#fff'},{n:'White',c:'#f4f7f5',d:'#a9bdbf',t:'#0d3541'}];
-const store={get(k){try{return JSON.parse(localStorage.getItem('rockfall.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('rockfall.'+k,JSON.stringify(v))}catch{}}};
-const pick=(a)=>a[Math.floor(Math.random()*a.length)];
+const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const store={get(k){try{return JSON.parse(localStorage.getItem('hedgedash.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('hedgedash.'+k,JSON.stringify(v))}catch{}}};
+const WHO=[{n:'Fox',c:'#d9481c'},{n:'Badger',c:'#2a5fc4'}];
 
 // ---- Art ----
-const XY=NODES.map(n=>{const k=(n.x-6)/6;return[500+(n.x-6)*72+5*Math.sin(n.y*2.3+n.x),958-n.y*62+(n.y===13?0:22*k*k*(n.y<3?1:2.2))+5*Math.sin(n.x*1.9+n.y)]});
-const HATS=[
- '<path d="M-13-37Q-13-54 0-54T13-37Z" fill="C"/><rect x="-15" y="-41" width="30" height="7" rx="3.5" fill="#fff"/><circle cy="-56" r="6" fill="#fff"/>',
- '<ellipse cy="-38" rx="21" ry="5" fill="D"/><path d="M-12-39Q-11-54 0-52T12-39Z" fill="C"/><path d="M-12-42h24v4h-24z" fill="#0d3541"/>',
- '<path d="M-14-32Q-17-54 2-60Q15-50 14-32Q9-43 0-43T-14-32Z" fill="C"/><path d="M2-60Q15-50 14-32L10-39Q9-52 2-60Z" fill="D"/>',
- '<path d="M-15-37Q-15-55 0-55T15-37Z" fill="C"/><path d="M-3-55h6v18h-6z" fill="D"/><circle cx="0" cy="-43" r="5" fill="#ffde59" stroke="#0d3541" stroke-width="2"/>'];
-const climber=c=>{const T=TEAM[c];return`<ellipse cx="3" cy="2" rx="18" ry="6" fill="#0d3541" opacity=".35"/><g stroke="#0d3541" stroke-width="2.5" stroke-linejoin="round"><rect x="-20" y="-25" width="12" height="20" rx="5" fill="#9a6236"/><path d="M-9-4v6h7v-6zM2-4v6h7v-6z" fill="#0d3541"/><path d="M-14-2Q-15-26 0-26T14-2Z" fill="C"/><path d="M5-25Q14-22 14-2H6Q9-14 5-25Z" fill="D" stroke="none"/><circle cy="-33" r="12" fill="#ffd9b0"/></g><circle cx="-4" cy="-32" r="1.9" fill="#0d3541"/><circle cx="5" cy="-32" r="1.9" fill="#0d3541"/><path d="M-2-27.500q2.500 2.500 5 0" stroke="#0d3541" stroke-width="1.800" fill="none"/><g stroke="#0d3541" stroke-width="2.500" stroke-linejoin="round">${HATS[c]}</g>`.replace(/"C"/g,`"${T.c}"`).replace(/"D"/g,`"${T.d}"`)};
-const face=c=>`<svg viewBox="-26 -66 52 72" aria-hidden="true">${climber(c)}</svg>`;
-const rock='<ellipse cx="4" cy="6" rx="28" ry="8" fill="#0d3541" opacity=".35"/><path d="M-27 4L-24-18L-8-33L13-31L26-14L27 4Q0 12-27 4Z" fill="#a08f86" stroke="#0d3541" stroke-width="3" stroke-linejoin="round"/><path d="M13-31L26-14L27 4Q18 8 8 8L14-12Z" fill="#74645f"/><path d="M-24-18L-8-33L13-31L4-22Z" fill="#c9bbaf"/><path d="M-15-13l9 4M9-13l-9 4" stroke="#0d3541" stroke-width="3" stroke-linecap="round"/><circle cx="-9" cy="-5" r="2.600" fill="#0d3541"/><circle cx="4" cy="-5" r="2.600" fill="#0d3541"/><path d="M-7 3q4.500-4 9 0" stroke="#0d3541" stroke-width="2.500" fill="none" stroke-linecap="round"/>';
-const pine=(x,y,s,c='#17594a')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-4 0h8v12h-8z" fill="#6b4326"/><path d="M0-74L18-44H10L25-20H15L32 4H-32L-15-20H-25L-10-44H-18Z" fill="${c}"/><path d="M0-74L18-44H10L25-20H15L32 4H6Z" fill="#0d3541" opacity=".25"/></g>`;
-const cloud=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path class="cloud" d="M-90 20Q-120 18-112-8Q-100-30-74-20Q-60-58-18-48Q10-74 42-44Q84-52 90-14Q120-8 108 16Q104 22 92 20Z" fill="#fff" opacity=".9"/></g>`;
-function scene(){
-  let e='';NODES.forEach((n,i)=>n.nb.forEach(j=>{if(j>i)e+=`M${XY[i]}L${XY[j]}`}));
-  const mt='M500 78L548 108L596 188L650 236L716 330L742 452L846 556L884 690L978 780L1052 940L1130 1010H-130L-52 940L22 780L116 690L154 556L258 452L284 330L350 236L404 188L452 108Z';
-  const steps=XY.map(([x,y],i)=>i===TOP||HUT.has(i)?'':`<ellipse cx="${x}" cy="${y+5}" rx="22" ry="15" fill="#0d3541" opacity=".4"/><ellipse cx="${x}" cy="${y}" rx="22" ry="15" fill="${START.includes(i)?TEAM[START.indexOf(i)].c:'#fff3d1'}" stroke="#0d3541" stroke-width="2.500"/>`).join('');
-  const huts=[...HUT].map(i=>{const[x,y]=XY[i];return`<g transform="translate(${x} ${y})"><path d="M-30-14V14H30V-14L0-36Z" fill="#a5602f" stroke="#0d3541" stroke-width="3" stroke-linejoin="round"/><path d="M-36-10L0-42L36-10" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><ellipse cy="10" rx="22" ry="12" fill="#ffde8a" stroke="#0d3541" stroke-width="2.500"/></g>`}).join('');
-  const tents=START.map((v,c)=>{const x=XY[v][0],T=TEAM[c];return`<path d="M${x} ${XY[v][1]+8}V1010" stroke="#fff3d1" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 17"/><g transform="translate(${x} 1066)" stroke="#0d3541" stroke-width="3" stroke-linejoin="round"><path d="M-88 14L-8-66L88 14Z" fill="${T.c}"/><path d="M-8-66L88 14H28Z" fill="${T.d}"/><path d="M-38 14L-8-66L16 14Z" fill="#0d3541"/></g>`}).join('');
-  return`<circle cx="820" cy="190" r="74" fill="#fff6d6"/>${cloud(120,170,1)}${cloud(930,330,.8)}${cloud(-420,300,1.300)}${cloud(1500,190,1.500)}
-  <path d="M-2200 760L-1700 470L-1350 640L-900 380L-560 600L-240 430L120 700L820 720L1190 420L1480 590L1850 350L2250 620L2700 450L3200 760V1100H-2200Z" fill="#a9d9d3"/>
-  <path d="M-2200 860L-1500 640L-1050 770L-640 580L-200 800L1150 820L1560 600L1980 790L2420 620L3200 860V1100H-2200Z" fill="#6fb5b0"/>
-  <path d="${mt}" fill="#3f8a99"/>
-  <path d="M500 78L548 108L596 188L650 236L716 330L742 452L846 556L884 690L978 780L1052 940L1130 1010H640L700 860L610 740L660 590L560 450L590 300L520 190Z" fill="#286a7b"/>
-  <path d="M154 556L258 452L300 520L250 640L320 760L180 850L116 690Z" fill="#59a3ae"/><path d="M742 452L846 556L884 690L790 640Z" fill="#1f5868"/>
-  <path d="M500 78L548 108L596 188L650 236L716 330L668 306L640 350L596 300L560 372L512 312L466 380L430 306L382 352L346 304L284 330L350 236L404 188L452 108Z" fill="#fff"/>
-  <path d="M500 78L548 108L596 188L650 236L716 330L668 306L640 350L596 300L560 372L530 330L556 230L520 160Z" fill="#cfe6ea"/>
-  <path d="M-3000 990Q-1500 860-300 940Q200 1000 500 984T1300 940Q2400 880 4000 990V4000H-3000Z" fill="#2f8f63"/>
-  ${[[-330,985,1.500],[-230,960,1.100],[-120,985,1.300],[1120,985,1.300],[1230,960,1.100],[1330,990,1.600],[-620,960,1.200],[-800,980,1.600],[1620,960,1.200],[1800,985,1.700]].map(a=>pine(...a)).join('')}
-  <path d="M-3000 1080Q-500 1030 500 1068T4000 1060V4000H-3000Z" fill="#1f6b52"/>
-  ${[[38,744,.5],[966,752,.5],[430,642,.5],[572,520,.5],[150,652,.55],[850,650,.55],[270,470,.42],[730,470,.42]].map(a=>pine(...a,'#1c6a58')).join('')}
-  <path d="${e}" stroke="#0d3541" stroke-width="17" stroke-linecap="round" opacity=".45"/><path d="${e}" stroke="#e9c07c" stroke-width="10" stroke-linecap="round"/>
-  ${tents}${steps}${huts}
-  <path d="M500 150V62" stroke="#0d3541" stroke-width="6" stroke-linecap="round"/><path id="flag" d="M503 64Q525 54 543 66T580 64V98Q560 108 541 98T503 98Z" fill="#d9381e" stroke="#0d3541" stroke-width="3"/>
-  <ellipse cx="${XY[TOP][0]}" cy="${XY[TOP][1]}" rx="38" ry="22" fill="#ffde59" stroke="#0d3541" stroke-width="4"/>
-  <g id="under"></g><g id="pieces"></g><g id="over"></g>`}
-$('board').innerHTML=scene();
+const O='stroke="#2b2348" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"';
+const ART=[
+`<ellipse cx="3" cy="33" rx="31" ry="8" fill="#2b2348" opacity=".25"/><path d="M14 26Q46 34 40 4Q36-4 32 2Q30 14 14 14Z" fill="#ee6a2c" ${O}/><path d="M40 4Q36-4 32 2Q32 8 40 12Z" fill="#fff"/><path d="M-20 32Q-22 4 0 4T20 32Z" fill="#ee6a2c" ${O}/><path d="M-9 32Q-10 14 0 14T9 32Z" fill="#fff"/><path d="M-27-38L-8-28H8L27-38L25-10Q14 10 0 12Q-14 10-25-10Z" fill="#ee6a2c" ${O}/><path d="M-22-30L-13-24L-20-17ZM22-30L13-24L20-17Z" fill="#2b2348"/><path d="M-24-9Q-10-10 0 2Q10-10 24-9Q14 9 0 11Q-14 9-24-9Z" fill="#fff"/><circle cx="-10" cy="-11" r="3.400" fill="#2b2348"/><circle cx="10" cy="-11" r="3.400" fill="#2b2348"/><ellipse cy="8" rx="5" ry="4" fill="#2b2348"/>`,
+`<ellipse cx="3" cy="33" rx="31" ry="8" fill="#2b2348" opacity=".25"/><path d="M-24 32Q-26 2 0 2T24 32Z" fill="#8d92a8" ${O}/><path d="M-12 32Q-12 14 0 14T12 32Z" fill="#4a4a63"/><circle cx="-19" cy="-27" r="8" fill="#3a3654" ${O}/><circle cx="19" cy="-27" r="8" fill="#3a3654" ${O}/><path d="M-25-14Q-24-34 0-34T25-14Q22 6 0 13Q-22 6-25-14Z" fill="#fff" ${O}/><path d="M-19-28Q-10-34-7-32L-4-4Q-9 5-13 6Q-24-8-19-28ZM19-28Q10-34 7-32L4-4Q9 5 13 6Q24-8 19-28Z" fill="#3a3654"/><circle cx="-11" cy="-12" r="4" fill="#fff"/><circle cx="11" cy="-12" r="4" fill="#fff"/><circle cx="-10.500" cy="-11.500" r="2.200" fill="#2b2348"/><circle cx="10.500" cy="-11.500" r="2.200" fill="#2b2348"/><ellipse cy="8" rx="6" ry="4.500" fill="#2b2348"/><path d="M-22 20Q0 30 22 20L20 11Q0 20-20 11Z" fill="#2a5fc4" ${O}/>`];
+const face=p=>`<svg class="f" viewBox="-44 -46 88 90" aria-hidden="true">${ART[p]}</svg>`;
+const bloom=(x,y,r,c,m='#ffe27a')=>[0,1,2,3,4].map(i=>`<circle cx="${(x+r*Math.cos(i*1.257)).toFixed(1)}" cy="${(y+r*Math.sin(i*1.257)).toFixed(1)}" r="${r*.72}" fill="${c}"/>`).join('')+`<circle cx="${x}" cy="${y}" r="${r*.6}" fill="${m}"/>`;
+// A lying hedge, centred on 0,0 and two slabs long. Flowers show who planted it.
+const LEAF=[-80,-60,-40,-20,0,20,40,60,80];
+const bush=p=>`<g fill="#2b2348">${LEAF.map((x,i)=>`<circle cx="${x}" cy="${i%2?-1:3}" r="17"/>`).join('')}</g><g fill="#1f7340">${LEAF.map((x,i)=>`<circle cx="${x}" cy="${i%2?-1:3}" r="14"/>`).join('')}</g><g fill="#46a95a">${LEAF.map((x,i)=>`<circle cx="${x-2}" cy="${i%2?-6:-3}" r="8.500"/>`).join('')}</g>${[-54,4,58].map((x,i)=>bloom(x,i%2?2:-3,5.500,p?'#8fc0ff':'#ff8a6b')).join('')}`;
+const daisy=(x,y,s,c='#fff')=>`<g transform="translate(${x} ${y}) scale(${s})">${Array.from({length:11},(_,i)=>`<ellipse rx="13" ry="38" cy="-46" fill="${c}" transform="rotate(${i*32.700})"/>`).join('')}<circle r="25" fill="#e98a15"/><circle r="17" cx="-3" cy="-3" fill="#f7a92f"/></g>`;
+const sprig=(x,y,r,s)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0Q10-80 0-170" stroke="#1f7340" stroke-width="9" fill="none"/>${[-40,-80,-120].map((v,i)=>`<path d="M3 ${v}Q50 ${v-50} 74 ${v-14}Q50 ${v+16} 3 ${v}ZM3 ${v-10}Q-44 ${v-60}-68 ${v-24}Q-44 ${v+6} 3 ${v-10}Z" fill="${i%2?'#46a95a':'#2e8b4a'}"/>`).join('')}</g>`;
+
+let S=null,G=null,gen=0,busy=false,net=null,ghost=null,past=[],flipv=false,built='';
+// G: {mode:'ai'|'local'|'online',level}. flipv turns the board so online player two also starts at the bottom.
+const W=()=>S.size*100,F=(x,y)=>flipv?[W()-x,W()-y]:[x,y];
+const mid=c=>F(c%S.size*100+50,Math.floor(c/S.size)*100+50);
+const hat=([x,y,h])=>{const[a,b]=F(x*100+100,y*100+100);return`translate(${a} ${b}) rotate(${h?0:90})`};
+function build(){
+  const n=S.size,w=n*100;built=n+'|'+flipv;$('board').setAttribute('viewBox',`-46 -46 ${w+92} ${w+92}`);
+  let g=`${sprig(-60,w+40,-38,1.700)}${sprig(w+70,60,140,1.700)}${sprig(w+60,w+20,40,1.500)}${sprig(-70,120,-120,1.500)}
+  ${daisy(-130,w*.2,1.500)}${daisy(-210,w*.72,2)}${daisy(w+150,w*.55,1.700)}${daisy(w+210,w*.05,1.400,'#ffd9cc')}${daisy(-90,w*.98,1.200,'#ffd9cc')}${daisy(w*.2,w+190,1.500)}${daisy(w*.85,w+230,1.800,'#ffd9cc')}${daisy(w*.75,-190,1.500)}${daisy(w*.1,-230,1.300,'#ffd9cc')}
+  <rect x="-42" y="-30" width="${w+84}" height="${w+84}" rx="44" fill="#2b2348" opacity=".22"/><rect x="-42" y="-42" width="${w+84}" height="${w+84}" rx="44" fill="#a5562f" ${O}/><rect x="-22" y="-22" width="${w+44}" height="${w+44}" rx="28" fill="#6f3a26"/>`;
+  for(let c=0;c<n*n;c++){const[x,y]=mid(c),r=Math.floor(c/n),t=r===0?0:r===n-1?1:-1,k=(c*7+r*3)%5;
+    g+=`<rect x="${x-41}" y="${y-37}" width="82" height="80" rx="${15+k}" fill="#4d2619"/><rect x="${x-41}" y="${y-42}" width="82" height="80" rx="${15+k}" fill="${t===0?'#ffb698':t===1?'#a9c8fb':['#f3e6cf','#efe0c5','#f6ebd8','#eedfc6','#f3e6cf'][k]}"/>`;
+    if(t>=0)g+=`<g fill="${WHO[t].c}" opacity=".5"><ellipse cx="${x}" cy="${y+7}" rx="12" ry="9"/><circle cx="${x-14}" cy="${y-5}" r="5"/><circle cx="${x-5}" cy="${y-13}" r="5"/><circle cx="${x+6}" cy="${y-13}" r="5"/><circle cx="${x+15}" cy="${y-5}" r="5"/></g>`;
+    else if(k===2)g+=`<path d="M${x-26} ${y+20}q8-12 18-6M${x+14} ${y-26}l10 7" stroke="#d3bf9c" stroke-width="4" fill="none" stroke-linecap="round"/>`}
+  $('board').innerHTML=g+'<g id="dots"></g><g id="hedges"></g><g id="ghost"></g><g id="p1" class="pawn"><g class="bob">'+ART[1]+'</g></g><g id="p0" class="pawn"><g class="bob">'+ART[0]+'</g></g>'}
+const mine=()=>S&&G&&S.phase==='play'&&!busy&&(G.mode==='online'?net&&net.seat===S.turn:G.mode==='local'||S.turn===G.me);
+const legal=()=>mine()?steps(toPos(S),S.turn):[];
+function draw(fresh){
+  if(built!==S.size+'|'+flipv)build();
+  [0,1].forEach(p=>{const[x,y]=mid(S.pos[p]);$('p'+p).style.transform=`translate(${x}px,${y}px)`;$('p'+p).classList.toggle('up',!!G&&S.phase==='play'&&S.turn===p)});
+  const box=$('hedges'),key=h=>h.join();const want=S.hedges.map(key);
+  [...box.children].forEach(e=>want.includes(e.dataset.k)||e.remove());const have=[...box.children].map(e=>e.dataset.k);
+  S.hedges.forEach(h=>{if(have.includes(key(h)))return;const e=document.createElementNS('http://www.w3.org/2000/svg','g');e.dataset.k=key(h);e.setAttribute('class','hedge'+(fresh?' new':''));e.setAttribute('transform',hat(h));e.innerHTML=`<g>${bush(h[3])}</g>`;box.append(e)});
+  $('dots').innerHTML='';legal().forEach(c=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g'),[x,y]=mid(c);g.setAttribute('class','dot');g.setAttribute('tabindex',0);g.setAttribute('role','button');g.setAttribute('aria-label',`Step to column ${c%S.size+1}, row ${Math.floor(c/S.size)+1}`);
+    g.style.setProperty('--c',WHO[S.turn].c);g.innerHTML=`<rect x="${x-41}" y="${y-42}" width="82" height="80" rx="16" fill="transparent"/><circle cx="${x}" cy="${y-2}" r="19"/>`;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();commit({to:c})}};$('dots').append(g)});
+  hud()}
+
+// ---- Placing hedges: ghost is {x,y,h,pin}; pin means it waits for the Plant button ----
+function setGhost(g){
+  ghost=g&&mine()?g:null;const e=$('ghost');if(!ghost)e.innerHTML='';
+  else{const why=hedgeProblem(S,g.x,g.y,g.h);ghost.why=why;e.setAttribute('transform',hat([g.x,g.y,g.h]));if(e._p!==S.turn||!e.innerHTML){e._p=S.turn;e.innerHTML=bush(S.turn)}e.classList.toggle('bad',!!why)}
+  hud()}
+const clampG=(x,y,h,pin)=>{const m=S.size-2,k=v=>Math.max(0,Math.min(m,v));return{x:k(x),y:k(y),h,pin}};
+function aim(e){ // what the pointer is over: a legal slab, or the nearest gap
+  const svg=$('board'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),w=W();
+  if(p.x<-30||p.y<-30||p.x>w+30||p.y>w+30)return null;
+  const[x,y]=F(p.x,p.y),cx=Math.max(0,Math.min(S.size-1,Math.floor(x/100))),cy=Math.max(0,Math.min(S.size-1,Math.floor(y/100))),c=cy*S.size+cx;
+  const dx=Math.abs(x/100-Math.round(x/100)),dy=Math.abs(y/100-Math.round(y/100));
+  if(legal().includes(c)&&dx>.12&&dy>.12)return{to:c};
+  const h=dy<dx?1:0;
+  return h?clampG(Math.round(x/100)-1,Math.round(y/100)-1,1):clampG(Math.round(x/100)-1,Math.round(y/100)-1,0)}
+let drag=false,downTo=-1;const bd=$('board');
+bd.onpointermove=e=>{if(!mine())return;if(e.pointerType==='mouse'){if(ghost?.pin)return;const a=aim(e);setGhost(a&&a.to===undefined?a:null)}
+  else if(drag){const a=aim(e);if(a&&a.to===undefined){downTo=-1;setGhost({...a,pin:true})}}};
+bd.onpointerleave=e=>{if(e.pointerType==='mouse'&&ghost&&!ghost.pin)setGhost(null)};
+bd.onpointerdown=e=>{if(!mine()||e.button)return;const a=aim(e);if(!a)return setGhost(null);
+  if(e.pointerType==='mouse')return a.to!==undefined?commit({to:a.to}):plant({...a});
+  drag=true;downTo=a.to??-1;if(a.to===undefined)setGhost({...a,pin:true})};
+bd.onpointerup=e=>{if(drag&&downTo>=0&&mine())commit({to:downTo});drag=false;downTo=-1};bd.onpointercancel=()=>{drag=false;downTo=-1};
+function plant(g){if(!g||!mine())return;const why=hedgeProblem(S,g.x,g.y,g.h);if(why){fx.no();return setGhost(g)}commit({x:g.x,y:g.y,h:g.h})}
+addEventListener('keydown',e=>{
+  if(!mine()||$('rules').open||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase(),v=flipv?-1:1,d={arrowup:[0,-v],arrowdown:[0,v],arrowleft:[-v,0],arrowright:[v,0]}[k];
+  if(k==='h'){const c=S.pos[1-S.turn];setGhost(ghost?.pin?null:clampG(c%S.size,Math.floor(c/S.size)-(S.turn?0:0),1,true))}
+  else if(k==='r'&&ghost)setGhost({...ghost,h:1-ghost.h,pin:true});else if(k==='escape')setGhost(null);
+  else if(k==='enter'&&ghost?.pin&&e.target.tagName!=='BUTTON')plant(ghost);
+  else if(d){e.preventDefault();if(ghost?.pin)return setGhost(clampG(ghost.x+d[0],ghost.y+d[1],ghost.h,true));
+    const from=S.pos[S.turn],x=from%S.size,y=Math.floor(from/S.size),t=legal().find(c=>{const a=c%S.size-x,b=Math.floor(c/S.size)-y;return a===0||b===0?Math.sign(a)===d[0]&&Math.sign(b)===d[1]:false});if(t!==undefined)commit({to:t})}});
 
 // ---- Sound ----
 let ac=null,sound=store.get('sound')!==false;
-function beep(f,t=.09,type='triangle',v=.12,d=0){if(!sound)return;try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{});const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+d;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*.8,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+t)}catch{}}
-const fx={step:()=>beep(520,.07),roll:()=>[0,1,2,3,4].forEach(i=>beep(180+Math.random()*160,.05,'square',.05,i*.1)),rock:()=>{beep(90,.25,'sawtooth',.16)},hit:()=>{beep(300,.12,'square',.08);beep(170,.25,'square',.08,.1)},win:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.3,'triangle',.16,i*.14))};
-const soundLabel=()=>{$('bSound').innerHTML=`<svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M2 8v6h4l6 5V3L6 8Z" fill="currentColor"/><path d="${sound?'M16 7q3 4 0 8M19 4q6 7 0 14':'M16 8l6 6M22 8l-6 6'}"/></svg>`;$('bSound').setAttribute('aria-pressed',sound)};soundLabel();
+function beep(f,t=.09,type='triangle',v=.12,d=0){if(!sound)return;try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{});const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+d;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*.7,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+t)}catch{}}
+const fx={step:()=>beep(480,.09),hedge:()=>[0,1,2].forEach(i=>beep(240+i*60,.08,'triangle',.1,i*.05)),no:()=>beep(150,.15,'square',.06),win:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.3,'triangle',.16,i*.14))};
+const soundLabel=()=>{$('bSound').setAttribute('aria-pressed',sound);$('bSound').innerHTML=`<svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M2 8v6h4l6 5V3L6 8Z" fill="currentColor"/><path d="${sound?'M16 7q3 4 0 8M19 4q6 7 0 14':'M16 8l6 6M22 8l-6 6'}"/></svg>`};soundLabel();
 $('bSound').onclick=()=>{sound=!sound;store.set('sound',sound);soundLabel()};
 $('bRules').onclick=()=>$('rules').showModal();$('bClose').onclick=()=>$('rules').close();
 
-// ---- Game state and drawing ----
-let S=null,G=null,gen=0,sel=-1,busy=false,men=[],rocks=[],net=null;
-// G: {mode:'ai'|'local'|'online'}. net: {ref,off,seat,...} while at an online table.
-const slot=c=>[[-46,6],[0,10],[46,6],[-24,-14],[24,-14]][c];
-const spot=(p,c)=>{const v=S.pos[p][c],k=S.players[p].camp;if(v<0){const[a,b]=slot(c);return[XY[START[k]][0]+a,1092+b]}return[XY[v][0],XY[v][1]+4]};
-const put=(el,[x,y])=>{el.style.transform=`translate(${x}px,${y}px)`;el._y=y};
-const mk=(html,cls)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','pc '+cls);g.innerHTML=html;$('pieces').append(g);return g};
-function buildPieces(){
-  $('pieces').innerHTML='';
-  men=S.players.map((p,i)=>[0,1,2,3,4].map(c=>{const g=mk(`<ellipse class="ring" cy="0" rx="27" ry="13"/><g>${climber(p.camp)}</g><rect x="-26" y="-60" width="52" height="70" fill="transparent"/>`,'man');
-    g.onclick=()=>choose(i,c);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(i,c)}};put(g,spot(i,c));return g}));
-  rocks=ROCKS.map(()=>({el:mk(`<g>${rock}</g>`,'rock'),v:-1}));draw()}
-function draw(){
-  S.players.forEach((_,p)=>men[p].forEach((g,c)=>put(g,spot(p,c))));
-  const need=S.rocks.filter(v=>!rocks.some(r=>r.v===v));
-  rocks.forEach(r=>{if(!S.rocks.includes(r.v)){if(need.length){r.v=need.shift();r.el.classList.remove('held')}else{r.el.classList.add('held')}}
-    if(r.v<0)r.el.style.display='none';else{r.el.style.display='';put(r.el,[XY[r.v][0],XY[r.v][1]+(r.el.classList.contains('held')?6:4)])}});
-  const all=[...men.flat(),...rocks.map(r=>r.el)].sort((a,b)=>a._y-b._y);
-  const box=$('pieces');if(all.some((e,i)=>box.children[i]!==e))setTimeout(()=>{if(!busy)all.sort((a,b)=>a._y-b._y).forEach(e=>e.parentNode===box&&box.append(e))},200)}
-const mine=()=>S&&S.phase!=='over'&&(G.mode==='online'?net&&net.seat===S.turn:S.players[S.turn].kind!=='ai');
-const legal=()=>S.phase==='move'?movesFor(S,S.turn,S.die):[];
-function marks(){
-  $('over').innerHTML='';men.flat().forEach(g=>{g.classList.remove('can','sel');g.removeAttribute('tabindex');g.removeAttribute('role');g.removeAttribute('aria-label')});
-  if(busy||!mine())return;
-  const add=(v,cls,label,fn)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','tg '+cls);g.setAttribute('tabindex',0);g.setAttribute('role','button');g.setAttribute('aria-label',label);
-    const[x,y]=XY[v];g.innerHTML=`<circle cx="${x}" cy="${y}" r="33" fill="transparent"/><circle class="a" cx="${x}" cy="${y}" r="${cls==='b'?13:16}"/>`;g.onclick=fn;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}};$('over').append(g)};
-  if(S.phase==='move'){
-    const ms=legal(),cs=[...new Set(ms.map(m=>m.c))];
-    if(cs.length===1)sel=cs[0];if(!cs.includes(sel))sel=-1;
-    cs.forEach(c=>{const g=men[S.turn][c];g.classList.add('can');g.setAttribute('tabindex',0);g.setAttribute('role','button');g.setAttribute('aria-label',`Climber ${c+1}`)});
-    if(sel>=0){men[S.turn][sel].classList.add('sel');ms.filter(m=>m.c===sel).forEach(m=>{const w=who(S,m.to);add(m.to,'',m.to===TOP?'Summit':w?'Bump '+S.players[w[0]].name:S.rocks.includes(m.to)?'Take the boulder':`Step ${NODES[m.to].x+1}, row ${NODES[m.to].y+1}`,()=>commit(doMove(S,m)))})}
-  }else if(S.phase==='rock')placesFor(S).forEach(v=>add(v,'b',`Put boulder on step ${NODES[v].x+1}, row ${NODES[v].y+1}`,()=>commit(doPlace(S,v))))}
-function choose(p,c){
-  if(busy||!mine()||S.phase!=='move')return;
-  if(p!==S.turn){const m=legal().find(m=>m.c===sel&&m.to===S.pos[p][c]);if(m)commit(doMove(S,m));return}
-  if(S.pos[p][c]<0)c=S.pos[p].indexOf(-1);
-  if(legal().some(m=>m.c===c)){sel=c;marks();hud()}}
-
 // ---- Panel during play ----
-const PIPS=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],TURN=['','rotateX(0)','rotateY(-90deg)','rotateX(-90deg)','rotateX(90deg)','rotateY(90deg)','rotateY(180deg)'],SIDE=['','','rotateY(90deg)','rotateX(90deg)','rotateX(-90deg)','rotateY(-90deg)','rotateY(180deg)'];
-let spin=0;
-function face3d(d,roll){if(roll)spin++;const c=$('cube');if(c)c.style.transform=`rotateX(${spin*360}deg) rotateY(${spin*360}deg) ${TURN[d||1]}`}
 function gamePanel(){
   $('bHome').hidden=false;
-  $('panel').innerHTML=`<div id="seats">${S.players.map((p,i)=>`<div class="seat" style="--c:${TEAM[p.camp].c};--t:${TEAM[p.camp].t}">${face(p.camp)}<span></span><small></small></div>`).join('')}</div>
-  <div id="turn"><button id="die" aria-label="Roll the die"><span id="cube">${[1,2,3,4,5,6].map(d=>`<i style="transform:${SIDE[d]} translateZ(32px)">${Array.from({length:9},(_,k)=>PIPS[d].includes(k)?'<u></u>':'<b></b>').join('')}</i>`).join('')}</span></button><div id="say"></div></div><div id="extra"></div>`;
-  $('die').onclick=roll;$('seats').querySelectorAll('span').forEach((e,i)=>e.textContent=S.players[i].name);face3d(S.die)}
+  $('panel').innerHTML=`<div id="seats" class="g">${[0,1].map(p=>`<div class="seat" style="--c:${WHO[p].c}">${face(p)}<span></span><small></small><div class="pips"></div></div>`).join('')}</div><p id="say" role="status"></p><div class="row" id="tools"></div>`;
+  [0,1].forEach(p=>$('seats').children[p].querySelector('span').textContent=S.players[p].name)}
+let toolKey='';
 function hud(note){
-  if(!$('say'))return;const p=S.players[S.turn],me=mine();
-  [...$('seats').children].forEach((e,i)=>{e.classList.toggle('on',S.phase==='over'?S.winner===i:S.turn===i);const h=Math.max(...S.pos[i].map(v=>v<0?0:NODES[v].y+1));e.lastElementChild.textContent=S.phase==='over'&&S.winner===i?'Winner':h?`Height ${h}/14`:'In camp'});
-  const can=me&&S.phase==='roll'&&!busy;$('die').disabled=!can;$('die').classList.toggle('ready',!!can);
-  const solo=G.mode==='local';let t;
-  if(S.phase==='over')t=`${S.players[S.winner].name} reached the summit!`;
-  else if(!me)t=S.phase==='roll'?`${p.name} to roll`:S.phase==='rock'?`${p.name} is placing a boulder`:`${p.name} rolled ${S.die}`;
-  else if(S.phase==='roll')t=(S.last&&S.die===6&&S.last.p===S.turn?'Six! Roll again':solo?`${p.name}, tap the die`:'Your turn. Tap the die');
-  else if(S.phase==='rock')t='Put the boulder on any marked step';
-  else t=!legal().length?`Rolled ${S.die}. No move, turn passes`:sel<0?`Rolled ${S.die}. Pick a climber`:`Rolled ${S.die}. Pick a step`;
-  $('say').textContent=note||t;
-  if(S.phase==='over'&&!$('again')&&!(net&&net.seat<0)){$('extra').innerHTML='<div class="row"><button class="go" id="again">Play again</button></div>';$('again').onclick=again}
-  if(S.phase!=='over'&&$('again'))$('extra').innerHTML=''}
-function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<70;i++){const e=document.createElement('div');e.className='cf';e.style.cssText=`left:${Math.random()*100}%;background:${pick(['#d9381e','#ffde59','#fff','#7a48d8','#2f8f63'])};animation-delay:${Math.random()}s`;document.body.append(e);setTimeout(()=>e.remove(),4200)}}
+  if(!G||!$('say'))return;const me=mine(),over=S.phase==='over',name=S.players[S.turn].name;
+  [0,1].forEach(p=>{const e=$('seats').children[p],l=leftFor(S,p),t=HEDGES[S.size];e.classList.toggle('on',over?S.winner===p:S.turn===p);e.querySelector('small').textContent=over&&S.winner===p?'Winner':`${l} hedge${l===1?'':'s'} left`;
+    e.querySelector('.pips').innerHTML=Array.from({length:t},(_,i)=>`<i class="${i<l?'':'no'}"></i>`).join('')});
+  $('say').textContent=note||(over?`${S.players[S.winner].name} made it across!`:ghost?.why?ghost.why:ghost?.pin?'Drag it, turn it, then plant it':me?(G.mode==='local'?`${name}, step or plant a hedge`:'Your turn. Step or plant a hedge'):G.mode==='online'&&net?.seat<0?`You're watching. ${name} to play`:G.mode==='ai'?`${name} is thinking`:`${name} to play`);
+  const canUndo=G.mode!=='online'&&past.length>0,tools=over?'over':me&&ghost?.pin?'pin':canUndo?'undo':'';
+  const k=tools+(net?.seat<0);if(k!==toolKey||!$('tools').children.length){toolKey=k;
+    $('tools').innerHTML=over?(net?.seat<0?'':'<button class="go" id="again">Play again</button>'):tools==='pin'?'<button id="tX">Cancel</button><button id="tR">Turn</button><button id="tP" class="go" style="min-height:44px;width:auto">Plant</button>':tools==='undo'?'<button id="tU">Undo</button>':'';
+    if($('again'))$('again').onclick=again;if($('tU'))$('tU').onclick=undo;
+    if($('tP')){$('tP').onclick=()=>plant(ghost);$('tR').onclick=()=>setGhost({...ghost,h:1-ghost.h});$('tX').onclick=()=>setGhost(null)}}
+  if($('tP'))$('tP').disabled=!!ghost?.why;if($('tU'))$('tU').disabled=busy||(G.mode==='ai'&&S.turn!==G.me)}
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<70;i++){const e=document.createElement('div');e.className='cf';e.style.cssText=`left:${Math.random()*100}%;background:${pick(['#d9481c','#2a5fc4','#fff','#2e8b4a','#ffb698'])};animation-delay:${Math.random()}s`;document.body.append(e);setTimeout(()=>e.remove(),4200)}}
 
-// ---- Turn flow: every action makes a new state, shows it, then hands on ----
-function save(){if(G&&S)store.set('save',G.mode==='online'?{online:net?.code}:{G,S:S.phase==='over'?null:S})}
-async function show(next,animate){
-  const g=gen;busy=true;S=next;marks();hud();const l=S.last;
-  if(animate&&l){
-    if(l.t==='roll'){fx.roll();face3d(S.die,true);await wait(750)}
-    if(l.t==='move'){const el=men[l.p][l.c];$('pieces').append(el);
-      for(const v of l.path){put(el,[XY[v][0],XY[v][1]+4]);fx.step();await wait(190);if(g!==gen)return false}
-      if(l.hit)fx.hit();else if(S.phase==='rock')fx.rock()}
-    if(l.t==='rock')fx.rock()}
-  if(g!==gen)return false;
-  draw();if(animate&&l&&l.t!=='roll')await wait(230);if(g!==gen)return false;
-  busy=false;if(S.phase==='over'&&animate){fx.win();confetti()}
-  return true}
-async function commit(next){if(busy)return;sel=-1;const p=show(next,true);save();if(G.mode==='online')push();if(await p)proceed()}
-function roll(){if(!busy&&mine()&&S.phase==='roll')commit(doRoll(S,1+crypto.getRandomValues(new Uint32Array(1))[0]%6))}
+// ---- Turn flow ----
+function save(){if(G&&S)store.set('save',G.mode==='online'?{online:net?.code}:{G,S:S.phase==='over'?null:S,past})}
+function show(next){S=next;setGhost(null);draw(true);if(S.phase==='over'){fx.win();confetti()}else if(S.last)fx[S.last.t]?.()}
+function commit(m){
+  if(!mine())return;if(G.mode!=='online'){past.push(S);if(past.length>200)past.shift()}
+  show(play(S,m));save();if(G.mode==='online')push();else proceed()}
 async function proceed(){
-  const g=gen;marks();hud();if(S.phase==='over')return;
-  const ai=G.mode!=='online'&&S.players[S.turn].kind==='ai';
-  if(ai){
-    await wait(S.phase==='roll'?650:450);if(g!==gen)return;const lv=S.players[S.turn].level;
-    if(S.phase==='roll')return commit(doRoll(S,1+Math.floor(Math.random()*6)));
-    if(S.phase==='rock')return commit(doPlace(S,bestPlace(S,S.turn,lv)));
-    const m=chooseMove(S,lv);if(m)return commit(doMove(S,m))}
-  if(S.phase==='move'&&(ai||mine())&&!legal().length){await wait(1300);if(g===gen&&S.phase==='move')commit(doPass(S))}}
-function begin(g,s){gen++;G=g;S=s;sel=-1;busy=false;buildPieces();gamePanel();save();proceed()}
-function again(){const s=newState(S.players,(S.first+1)%S.players.length);if(G.mode==='online'){s.n=S.n+1;begin(G,s);push()}else begin(G,s)}
-addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey&&!/INPUT/.test(e.target.tagName)&&S&&G&&!$('rules').open)roll()});
+  if(G.mode!=='ai'||S.phase!=='play'||S.turn===G.me)return;const g=gen;busy=true;draw();await wait(550);if(g!==gen)return;
+  const m=think(S,G.level);busy=false;show(play(S,m));save()}
+function undo(){if(busy||!past.length)return;let s=past.pop();if(G.mode==='ai')while(s.turn!==G.me&&past.length)s=past.pop();S={...s,last:null};setGhost(null);draw();save();proceed()}
+function begin(g,s,h=[]){gen++;G=g;S=s;past=h;ghost=null;busy=false;flipv=g.mode==='online'&&net?.seat===1;built='';draw();gamePanel();hud();save();proceed()}
+function again(){const s=newState(S.size,S.players,1-S.first);if(G.mode==='online'){s.n=S.n+1;begin(G,s);push()}else begin(G,s)}
 
 // ---- Menus ----
 const seg=(id,opts,val)=>`<div class="seg" id="${id}">${opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v==val}">${t}</button>`).join('')}</div>`;
 const onSeg=(id,fn)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v)};
-const pref={rivals:1,level:'medium',count:2,names:['','','',''],me:'',...store.get('pref')};const keep=()=>store.set('pref',pref);
-const back='<button id="back">Back</button>';
-function demo(){G=null;gen++;busy=false;S=newState([0,1,2,3].map(c=>({camp:c,name:TEAM[c].n})));S.pos[0]=[at(5,4),at(9,2),-1,-1,-1];S.pos[1]=[at(3,6),at(1,2),-1,-1,-1];S.pos[2]=[at(7,8),-1,-1,-1,-1];S.pos[3]=[at(8,6),at(11,0),-1,-1,-1];buildPieces()}
+const pref={level:'medium',size:9,me:0,names:['',''],nick:'',...store.get('pref')};const keep=()=>store.set('pref',pref);
+const back='<div class="row"><button id="back">Back</button></div>',sizes=()=>`<fieldset><legend>Garden</legend>${seg('sS',[[9,'Full, 9 by 9'],[7,'Small, 7 by 7']],pref.size)}</fieldset>`,onSize=()=>onSeg('sS',v=>{pref.size=+v;keep()});
 function leave(){if(net){net.off?.();net=null}}
 function menu(){
-  leave();demo();$('bHome').hidden=true;
+  leave();gen++;G=null;busy=false;past=[];flipv=false;ghost=null;
+  S={...newState(9,[{},{}]),pos:[49,31],hedges:[[3,4,1,0],[5,4,0,1],[1,2,1,1],[2,3,0,0],[6,2,1,0],[4,1,1,0],[6,6,1,1],[1,6,1,1],[3,5,0,1]]};draw();$('bHome').hidden=true;
   const sv=store.get('save'),ok=sv&&(sv.online||(sv.S&&validState(sv.S)));
-  $('panel').innerHTML=`<h2>Race to the summit</h2>${ok?'<button class="go" id="mR">Resume last game</button>':''}
-  <button class="mode" id="mA"><svg viewBox="-32 -42 64 56">${rock}</svg><span><b>Against the computer</b>One to three rivals</span></button>
-  <button class="mode" id="mL">${face(0)}<span><b>Same screen</b>Two to four friends, taking turns</span></button>
-  <button class="mode" id="mO">${face(2)}<span><b>Online</b>Share a table code</span></button>`;
-  if(ok)$('mR').onclick=()=>sv.online?online(sv.online):begin(sv.G,sv.S);
+  $('panel').innerHTML=`<h2>First across the garden wins</h2>${ok?'<button class="go" id="mR">Resume last game</button>':''}
+  <button class="mode" id="mA">${face(1)}<span><b>Against the computer</b>Easy, medium or hard</span></button>
+  <button class="mode" id="mL">${face(0)}<span><b>Same screen</b>Two friends, taking turns</span></button>
+  <button class="mode" id="mO"><svg viewBox="-104 -60 208 120">${bush(0)}</svg><span><b>Online</b>Share a table code</span></button>`;
+  if(ok)$('mR').onclick=()=>sv.online?online(sv.online):begin(sv.G,sv.S,sv.past||[]);
   $('mA').onclick=setupAI;$('mL').onclick=setupLocal;$('mO').onclick=()=>online()}
 $('bHome').onclick=menu;
 function setupAI(){
-  $('panel').innerHTML=`<h2>Against the computer</h2><fieldset><legend>Rivals</legend>${seg('sR',[[1,1],[2,2],[3,3]],pref.rivals)}</fieldset><fieldset><legend>Difficulty</legend>${seg('sL',[['easy','Easy'],['medium','Medium'],['hard','Hard']],pref.level)}</fieldset><button class="go" id="go">Start climbing</button><div class="row">${back}</div>`;
-  onSeg('sR',v=>{pref.rivals=+v;keep()});onSeg('sL',v=>{pref.level=v;keep()});$('back').onclick=menu;
-  $('go').onclick=()=>begin({mode:'ai'},newState(CAMPS[pref.rivals+1].map((c,i)=>i?{kind:'ai',camp:c,name:TEAM[c].n+' team',level:pref.level}:{kind:'human',camp:c,name:'You'})))}
+  $('panel').innerHTML=`<h2>Against the computer</h2><fieldset><legend>Difficulty</legend>${seg('sL',[['easy','Easy'],['medium','Medium'],['hard','Hard']],pref.level)}</fieldset><fieldset><legend>You are</legend>${seg('sM',[[0,'Fox, up'],[1,'Badger, down']],pref.me)}</fieldset>${sizes()}<button class="go" id="go">Start</button>${back}`;
+  onSeg('sL',v=>{pref.level=v;keep()});onSeg('sM',v=>{pref.me=+v;keep()});onSize();$('back').onclick=menu;
+  $('go').onclick=()=>begin({mode:'ai',level:pref.level,me:pref.me},newState(pref.size,[0,1].map(p=>({name:p===pref.me?'You':WHO[p].n})),pref.me))}
 function setupLocal(){
-  $('panel').innerHTML=`<h2>Same screen</h2><fieldset><legend>Players</legend>${seg('sC',[[2,2],[3,3],[4,4]],pref.count)}</fieldset><div id="names"></div><button class="go" id="go">Start climbing</button><div class="row">${back}</div>`;
-  const list=()=>{$('names').innerHTML=CAMPS[pref.count].map((c,i)=>`<div class="nm">${face(c)}<input id="n${i}" maxlength="14" autocomplete="off" aria-label="Player ${i+1} name" placeholder="${TEAM[c].n}"></div>`).join('');CAMPS[pref.count].forEach((c,i)=>{$('n'+i).value=pref.names[i]||'';$('n'+i).oninput=e=>{pref.names[i]=e.target.value;keep()}})};
-  list();onSeg('sC',v=>{pref.count=+v;keep();list()});$('back').onclick=menu;
-  $('go').onclick=()=>begin({mode:'local'},newState(CAMPS[pref.count].map((c,i)=>({kind:'human',camp:c,name:(pref.names[i]||'').trim()||TEAM[c].n}))))}
+  $('panel').innerHTML=`<h2>Same screen</h2><fieldset><legend>Players</legend>${[0,1].map(p=>`<div class="nm">${face(p)}<input id="n${p}" maxlength="14" autocomplete="off" aria-label="${WHO[p].n} player's name" placeholder="${WHO[p].n}"></div>`).join('')}</fieldset>${sizes()}<button class="go" id="go">Start</button>${back}`;
+  [0,1].forEach(p=>{$('n'+p).value=pref.names[p];$('n'+p).oninput=e=>{pref.names[p]=e.target.value;keep()}});onSize();$('back').onclick=menu;
+  $('go').onclick=()=>begin({mode:'local'},newState(pref.size,[0,1].map(p=>({name:pref.names[p].trim()||WHO[p].n}))))}
 
 // ---- Online tables: one shared document per table, games/<CODE> ----
 let link=null;
-const NOWRITE="You can watch, but not play yet. Ask the owner to invite you by email as an Editor (or as a Contributor, inside their organization).";
+const NOWRITE='You can watch, but not play yet. Ask the owner to invite you by email as an Editor (or as a Contributor, inside their organization).';
 function connect(){return link??=(async()=>{
   const late=wait(15000).then(()=>null),use=n=>window.claude?.use?Promise.race([claude.use(n),late]).catch(()=>null):null;
   const[db,user]=await Promise.all([use('db'),use('user')]);if(!db){link=null;return null}
@@ -351,18 +226,17 @@ function connect(){return link??=(async()=>{
 const say=t=>{const e=$('msg');if(e)e.textContent=t};
 const why=e=>e?.code==='invalid_argument'?NOWRITE:e?.code==='quota_exceeded'?'Table storage is full.':"Couldn't reach the table. Try again.";
 async function online(code){
-  $('panel').innerHTML=`<h2>Play online</h2><label for="me">Your name</label><input id="me" maxlength="14" autocomplete="off" placeholder="Climber"><p></p><button class="go" id="new" disabled>Open a new table</button><fieldset><label for="code">Or enter a friend's code</label><div class="row" style="margin:0"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"><button id="join" disabled>Join</button></div></fieldset><p id="msg" class="err" role="status">Connecting…</p>${back}`;
-  $('me').value=pref.me;$('me').oninput=e=>{pref.me=e.target.value;keep()};$('back').onclick=menu;if(code)$('code').value=code;
-  const me=()=>pref.me.trim()||'Climber';
-  const c=await connect();if(!$('join'))return;
-  if(!c)return say('Online play needs the published page, opened while signed in to Claude. The other modes work anywhere.');
+  $('panel').innerHTML=`<h2>Play online</h2><label for="me">Your name</label><input id="me" maxlength="14" autocomplete="off" placeholder="Player">${sizes()}<button class="go" id="new" disabled>Open a new table</button><fieldset><label for="code">Or enter a friend's code</label><div class="row" style="margin:0"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"><button id="join" disabled>Join</button></div></fieldset><p id="msg" class="err" role="status">Connecting…</p>${back}`;
+  $('me').value=pref.nick;$('me').oninput=e=>{pref.nick=e.target.value;keep()};onSize();$('back').onclick=menu;if(code)$('code').value=code;
+  const me=()=>pref.nick.trim()||'Player',c=await connect();if(!$('join'))return;
+  if(!c)return say('Online play needs the Claude page, opened while signed in. The other modes work anywhere.');
   $('join').disabled=false;$('new').disabled=c.can===false;say(c.can===false?NOWRITE:'');
   $('new').onclick=async()=>{
     $('new').disabled=true;say('');
     try{
       let k,ref;do{k=Array.from({length:4},()=>pick([...'ABCDEFGHJKMNPQRSTUVWXYZ'])).join('');ref=c.db.doc('games/'+k)}while((await ref.get()).exists);
       const old=store.get('hosted');if(old)c.db.doc('games/'+old).delete().catch(()=>{});
-      await ref.set({status:'lobby',host:c.id,seats:[{id:c.id,name:me()}],g:'',n:0});store.set('hosted',k);sit(c,k,ref)
+      await ref.set({status:'lobby',host:c.id,size:pref.size,seats:[{id:c.id,name:me()}],g:'',n:0});store.set('hosted',k);sit(c,k,ref)
     }catch(e){if($('new'))$('new').disabled=false;say(why(e))}};
   const join=async()=>{
     const k=$('code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(k))return say('Codes are four letters.');
@@ -371,52 +245,40 @@ async function online(code){
       let d=(await ref.get()).data();if(!d)throw{t:'No table with that code.'};
       if(d.status==='lobby'&&!d.seats.some(s=>s.id===c.id)){
         if(c.can===false)throw{t:NOWRITE};
-        // Hold a short lease so two people can't take the same seat.
+        // Hold a short lease so two people can't take the same seat. The joiner starts the game.
         let got=false;for(let i=0;i<6&&!got;i++){got=(await ref.acquire({holder:c.id,ttlMs:3000})).acquired;if(!got)await wait(900)}
         if(!got)throw{t:'The table is busy. Try again.'};
         d=(await ref.get()).data();
-        if(d&&d.status==='lobby'&&!d.seats.some(s=>s.id===c.id)){if(d.seats.length>=4)throw{t:'That table is full.'};await ref.update({seats:[...d.seats,{id:c.id,name:me()}]})}}
+        if(d&&d.status==='lobby'&&d.seats.length===1&&d.seats[0].id!==c.id){const s=newState(d.size===7?7:9,[{},{}],Math.floor(Math.random()*2));await ref.update({seats:[...d.seats,{id:c.id,name:me()}],status:'play',g:JSON.stringify(s),n:1})}}
       sit(c,k,ref)
     }catch(e){if($('join'))$('join').disabled=false;say(e.t||why(e))}};
   $('join').onclick=join;$('code').onkeydown=e=>{if(e.key==='Enter')join()};if(code)join()}
 function sit(c,code,ref){
-  leave();const me=net={c,code,ref,seat:-1,inbox:null,pumping:false,dirty:false,writing:false};G=null;store.set('save',{online:code});
+  leave();const me=net={c,code,ref,seat:-1};G=null;store.set('save',{online:code});
   const timer=setTimeout(()=>{if(net===me&&!me.seen)$('panel').innerHTML='<h2>Still connecting</h2><p>The table is slow to answer. It will open by itself when it does.</p>'},10000);
   me.off=ref.onSnapshot(snap=>{
     if(net!==me)return;const d=snap.data();
-    if(!d||!Array.isArray(d.seats)){if(!snap.metadata.fromCache){leave();store.set('save',null);menu();$('panel').insertAdjacentHTML('beforeend','<p class="err">That table has closed.</p>')}return}
+    if(!d||!Array.isArray(d.seats)){if(!snap.metadata.fromCache){store.set('save',null);menu();$('panel').insertAdjacentHTML('beforeend','<p class="err">That table has closed.</p>')}return}
     me.seen=true;clearTimeout(timer);me.seat=d.seats.findIndex(s=>s&&s.id===c.id);
-    if(d.status!=='play')return lobby(d);
+    if(d.status!=='play')return lobby();
     let s;try{s=JSON.parse(d.g)}catch{return}
-    if(!validState(s))return;s.players.forEach((p,i)=>{p.kind='human';p.name=String(d.seats[i]?.name||'Climber').slice(0,14)});
-    me.inbox=s;pump()
-  },e=>{if(net===me&&$('panel')){clearTimeout(timer);$('panel').innerHTML='<h2>Connection lost</h2><p>Your table is saved. Open the menu and resume to carry on.</p>';$('bHome').hidden=false}})}
-function lobby(d){
-  $('bHome').hidden=false;const host=d.host===net.c.id,n=d.seats.length;
-  $('panel').innerHTML=`<h2>Table code</h2><div class="code big">${net.code}</div><div class="row"><button id="copy">Copy code</button></div><p>Your friend opens this page, picks Online and enters the code. They need an invite from this page's Share menu that lets them play.</p><div id="seats">${d.seats.map((s,i)=>`<div class="seat">${face(CAMPS[Math.max(n,2)][i]??0)}<span></span></div>`).join('')}</div>${host?`<button class="go" id="go" ${n<2?'disabled':''}>${n<2?'Waiting for a friend':`Start with ${n} players`}</button>`:'<p><b>Waiting for the host to start</b></p>'}<p id="msg" class="err"></p>`;
-  $('seats').querySelectorAll('span').forEach((e,i)=>e.textContent=String(d.seats[i].name||'Climber').slice(0,14));
-  $('copy').onclick=()=>navigator.clipboard.writeText(net.code).then(()=>$('copy').textContent='Copied',()=>$('copy').textContent='Select the code above');
-  if(host&&n>1)$('go').onclick=async()=>{$('go').disabled=true;const s=newState(CAMPS[n].map(c=>({camp:c})),Math.floor(Math.random()*n));try{await net.ref.update({status:'play',g:JSON.stringify(s),n:1})}catch(e){say(why(e));if($('go'))$('go').disabled=false}}}
-async function pump(){
-  const me=net;if(!me||me.pumping)return;me.pumping=true;
-  try{while(net===me&&me.inbox){
-    if(G&&busy){await wait(80);continue}
-    const s=me.inbox;me.inbox=null;
-    if(!G||(s.n>S.n&&s.last===null)){begin({mode:'online'},s);if(me.seat<0)hud("You're watching");continue}
-    if(s.n<=S.n)continue;
-    const next=s.n===S.n+1;gen++;sel=-1;if(!next)face3d(s.die);
-    if(await show(s,next))proceed()}
-  }finally{me.pumping=false}}
+    if(!validState(s))return;s.players=[0,1].map(i=>({name:String(d.seats[i]?.name||'Player').slice(0,14)}));
+    if(!G||(s.n>S.n&&!s.last))begin({mode:'online'},s);else if(s.n>S.n)show(s)
+  },e=>{if(net!==me)return;clearTimeout(timer);$('panel').innerHTML='<h2>Connection lost</h2><p>Your table is saved. Open the menu and resume to carry on.</p>';$('bHome').hidden=false})}
+function lobby(){
+  $('bHome').hidden=false;
+  $('panel').innerHTML=`<h2>Table code</h2><div class="code big">${net.code}</div><div class="row"><button id="copy">Copy code</button></div><p>Your friend opens this page, picks Online and enters the code. They need an invite from this page's Share menu that lets them play.</p><p><b>Waiting for a friend. The game starts when they join.</b></p>`;
+  const code=net.code;$('copy').onclick=()=>navigator.clipboard.writeText(code).then(()=>$('copy').textContent='Copied',()=>$('copy').textContent='Select the code above')}
 async function push(){
   const me=net;if(!me)return;me.dirty=true;if(me.writing)return;me.writing=true;let fails=0;
   while(me.dirty&&net===me){me.dirty=false;const s=S;
-    try{await me.ref.update({g:JSON.stringify({...s,players:s.players.map(p=>({camp:p.camp}))}),n:s.n});if(fails){fails=0;hud()}}
-    catch(e){me.dirty=true;fails++;hud(e?.code==='invalid_argument'?NOWRITE:'Connection trouble, retrying…');if(e?.code==='invalid_argument'||e?.code==='revoked')break;await wait(Math.min(8000,1000*fails))}}
+    try{await me.ref.update({g:JSON.stringify({...s,players:[{},{}]}),n:s.n});if(fails){fails=0;hud()}}
+    catch(e){me.dirty=true;fails++;const stop=e?.code==='invalid_argument'||e?.code==='revoked';hud(stop?NOWRITE:'Connection trouble, retrying…');if(stop)break;await wait(Math.min(8000,1000*fails))}}
   me.writing=false}
 
 menu();
 // Carry a running game across a page update.
-const hot=window.claude?.hot;hot?.snapshot?.(()=>G&&G.mode!=='online'&&S?{G,S}:{code:net?.code});
-hot?.ready?.(d=>{if(d?.S&&validState(d.S))begin(d.G,d.S);else if(d?.code)online(d.code)});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>G&&G.mode!=='online'?{G,S,past}:{code:net?.code});
+hot?.ready?.(d=>{if(d?.S&&validState(d.S))begin(d.G,d.S,d.past||[]);else if(d?.code)online(d.code)});
 }
 </script></body></html>

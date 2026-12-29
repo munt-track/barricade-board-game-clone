@@ -1,36 +1,37 @@
-const {chromium}=require('playwright');const S=require('fs').mkdtempSync(require('os').tmpdir()+'/rockfall-');
-(async()=>{const b=await chromium.launch();const errs=[];const url='file://'+__dirname+'/index.html';
-const mk=async(w,h)=>{const c=await b.newContext({viewport:{width:w,height:h}});c.setDefaultTimeout(6000);return c};
-const watch=(p,n)=>{p.on('pageerror',e=>errs.push(n+': '+e.message));p.on('console',m=>m.type()==='error'&&!/ERR_|Failed to load/.test(m.text())&&errs.push(n+': '+m.text()))};
-const step=async p=>p.evaluate(()=>{const d=document.getElementById('die');if(d&&!d.disabled){d.click();return 1}
- const t=[...document.querySelectorAll('.tg')];if(t.length){(t.find(e=>e.getAttribute('aria-label')==='Summit')||t[Math.floor(Math.random()*t.length)]).dispatchEvent(new MouseEvent('click',{bubbles:true}));return 2}
- const c=[...document.querySelectorAll('.can')];if(c.length){c[Math.floor(Math.random()*c.length)].dispatchEvent(new MouseEvent('click',{bubbles:true}));return 3}return 0});
-const solo=async()=>{const c=await mk(1280,800),p=await c.newPage();watch(p,'ai');await p.goto(url);await p.waitForTimeout(900);await p.screenshot({path:S+'/menu.png'});
- await p.click('#mA');await p.click('#sR button[data-v="3"]');await p.click('#go');for(let i=0;i<70;i++){await step(p);await p.waitForTimeout(250)}
- for(let i=0;i<60&&!(await p.$('.tg'));i++){await step(p);await p.waitForTimeout(200)}
- await p.screenshot({path:S+'/ai.png'});const before=await p.textContent('#seats');await p.reload();await p.click('#mR');await p.waitForTimeout(200);console.log('resume',before,'|',await p.textContent('#seats'))};
-const phone=async()=>{for(const[w,h]of[[375,740],[720,820]]){const c=await mk(w,h),p=await c.newPage();watch(p,'ph');await p.goto(url);await p.waitForTimeout(700);await p.screenshot({path:S+`/m${w}.png`});
- await p.click('#mL');await p.click('#sC button[data-v="4"]');await p.fill('#n0','Sam');await p.click('#go');
- for(let i=0;i<40;i++){await step(p);await p.waitForTimeout(200)}for(let i=0;i<30&&!(await p.$('.tg'));i++){await step(p);await p.waitForTimeout(250)}
- await p.screenshot({path:S+`/g${w}.png`});console.log(w,'overflow',await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth))}};
-const online=async()=>{const docs={},subs=[];const pages=[];
- const fire=()=>pages.forEach(p=>p.evaluate(d=>window.__fire&&window.__fire(d),docs).catch(()=>{}));
- for(const id of['u1','u2']){const c=await mk(900,760);await c.exposeFunction('__db',async(op,path,data)=>{await new Promise(r=>setTimeout(r,60));if(op==='get')return docs[path]??null;if(op==='set')docs[path]=data;if(op==='update'){if(!docs[path])throw Error('x');docs[path]={...docs[path],...data}}if(op==='delete')delete docs[path];fire()});
-  await c.addInitScript(id=>{const L=[];const sn=(d)=>({exists:!!d,data:()=>d||undefined,metadata:{fromCache:false}});window.__fire=d=>L.forEach(l=>l.f(sn(d[l.p])));
-   const doc=p=>({get:async()=>sn(await __db('get',p)),set:d=>__db('set',p,d),update:d=>__db('update',p,d),delete:()=>__db('delete',p),acquire:async()=>({acquired:true}),onSnapshot:f=>{const l={p,f};L.push(l);__db('get',p).then(d=>f(sn(d)));return()=>L.splice(L.indexOf(l),1)}});
-   window.claude={use:async n=>n==='db'?{doc}:n==='user'?{id:async()=>id,can:async()=>true}:null}},id);
-  const p=await c.newPage();watch(p,id);await p.goto(url);pages.push(p)}
- const[a,z]=pages;await a.click('#mO');await a.fill('#me','Ana');await a.click('#new:enabled');const code=(await a.textContent('.code')).trim();
- await z.click('#mO');await z.fill('#me','<b>Zed');await z.fill('#code',code.toLowerCase());await z.click('#join:enabled');await z.waitForSelector('.code');await a.waitForSelector('#go:enabled');await a.screenshot({path:S+'/lobby.png'});await a.click('#go');
- await Promise.all(pages.map(p=>p.waitForSelector('#die')));
- for(let i=0;i<60;i++){await step(a);await step(z);await a.waitForTimeout(200)}
- // reload the second player mid-game and resume
- await z.reload();await z.click('#mR');await z.waitForSelector('#die');
- for(let i=0;i<20;i++){await step(a);await step(z);await a.waitForTimeout(200)}
- await a.waitForTimeout(3000);const g=p=>p.evaluate(()=>document.getElementById('seats').innerText+[...document.querySelectorAll('.pc')].map(e=>e.style.transform).sort().join());
- const n=JSON.parse(docs['games/'+code].g).n;console.log('online actions',n,'in sync',await g(a)===await g(z));await z.screenshot({path:S+'/online.png'});
- // force the end: put the player to move one step below the summit
- const d=docs['games/'+code],s=JSON.parse(d.g);s.n+=5;s.phase='move';s.die=1;s.pos[s.turn][0]=66;s.rocks=s.rocks.filter(v=>v!==66);s.pos=s.pos.map((q,i)=>q.map((v,j)=>v===66&&!(i===s.turn&&j===0)?-1:v));s.last={t:'pass',p:s.turn};d.g=JSON.stringify(s);fire();
- const cur=s.turn?z:a;await cur.waitForTimeout(500);await cur.evaluate(t=>[...document.querySelectorAll('.can')].sort((a,b)=>a._y-b._y)[0].dispatchEvent(new MouseEvent('click',{bubbles:true})),s.turn);await cur.screenshot({path:S+'/final.png'});await cur.locator('.tg[aria-label=Summit]').dispatchEvent('click');await a.waitForTimeout(1500);
- await a.waitForTimeout(700);console.log('ends:',await a.textContent('#say'),'|',await z.textContent('#say'));await z.click('#again');await a.waitForTimeout(900);console.log('rematch:',await a.textContent('#say'),'|',await z.textContent('#say'))};
-const r=await Promise.allSettled([solo(),phone(),online()]);r.forEach(x=>x.reason&&console.log('FAIL',x.reason.message));console.log('errors',errs);await b.close()})();
+// Browser test for every mode. Needs Playwright. Screenshots go to a temporary folder it prints.
+const {chromium}=require('playwright'),E=require('./engine.js');
+const S=require('fs').mkdtempSync(require('os').tmpdir()+'/hedgedash-'),url='file://'+__dirname+'/index.html',errs=[];
+const ok=(c,m)=>{if(!c)throw Error(m);console.log('ok',m)};
+(async()=>{const b=await chromium.launch();
+const open=async(w,h,o={},init)=>{const c=await b.newContext({viewport:{width:w,height:h},...o});c.setDefaultTimeout(6000);if(init)await init(c);const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(url);await p.waitForTimeout(500);return p};
+const at=(p,x,y)=>p.evaluate(([x,y])=>{const q=new DOMPoint(x,y).matrixTransform(document.getElementById('board').getScreenCTM());return[q.x,q.y]},[x,y]);
+const saved=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('hedgedash.save')));const say=p=>p.textContent('#say');
+const mouse=async()=>{const p=await open(1280,800);await p.screenshot({path:S+'/menu.png'});await p.click('#mA');await p.click('#sL [data-v=hard]');await p.click('#go');
+  await p.mouse.click(...await at(p,450,750));await p.waitForTimeout(1800);let s=(await saved(p)).S;ok(s.pos[0]===67&&s.n===3,'mouse step, computer answers');
+  await p.mouse.move(...await at(p,300,200));await p.waitForTimeout(100);await p.mouse.click(...await at(p,315,200));await p.waitForTimeout(1800);s=(await saved(p)).S;ok(s.hedges.some(h=>h.join()==='2,1,1,0'),'mouse plants a hedge');
+  for(let i=0;i<6;i++){await p.keyboard.press('ArrowUp');await p.waitForTimeout(1300)}await p.screenshot({path:S+'/ai.png'});
+  const n=(await saved(p)).S?.n;if(n){await p.click('#tU');ok((await saved(p)).S.n<n,'undo');await p.reload();await p.click('#mR');ok(await p.$('#say'),'resume')}};
+const touch=async()=>{const p=await open(375,740,{hasTouch:true,isMobile:true});await p.screenshot({path:S+'/menu-phone.png'});await p.tap('#mL');await p.fill('#n0','Sam');await p.tap('#go');
+  await p.touchscreen.tap(...await at(p,450,750));await p.waitForTimeout(200);ok((await saved(p)).S.pos[0]===67,'tap steps');
+  await p.touchscreen.tap(...await at(p,500,650));await p.waitForSelector('#tP');await p.tap('#tR');await p.waitForTimeout(150);await p.screenshot({path:S+'/phone.png'});await p.tap('#tP');await p.waitForTimeout(200);ok((await saved(p)).S.hedges.length===1,'tap, turn, plant');
+  await p.keyboard.press('h');await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');await p.waitForTimeout(200);ok((await saved(p)).S.hedges.length===2,'keyboard hedge');
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no sideways scroll')};
+const online=async()=>{const docs={},pages=[],fire=()=>pages.forEach(p=>p.evaluate(d=>window.__fire?.(d),docs).catch(()=>{}));
+  for(const id of['u1','u2','u3'])pages.push(await open(760,800,{},async c=>{
+    await c.exposeFunction('__db',async(op,k,d)=>{await new Promise(r=>setTimeout(r,40));if(op==='get')return docs[k]??null;if(op==='set')docs[k]=d;if(op==='update')docs[k]={...docs[k],...d};if(op==='delete')delete docs[k];fire()});
+    await c.addInitScript(id=>{const L=[],sn=d=>({exists:!!d,data:()=>d||undefined,metadata:{fromCache:false}});window.__fire=d=>L.forEach(l=>l.f(sn(d[l.p])));
+      const doc=p=>({get:async()=>sn(await __db('get',p)),set:d=>__db('set',p,d),update:d=>__db('update',p,d),delete:()=>__db('delete',p),acquire:async()=>({acquired:true}),onSnapshot:f=>{const l={p,f};L.push(l);__db('get',p).then(d=>f(sn(d)));return()=>L.splice(L.indexOf(l),1)}});
+      window.claude={use:async n=>n==='db'?{doc}:n==='user'?{id:async()=>id,can:async()=>true}:null}},id)}));
+  const[a,z,w]=pages;await a.click('#mO');await a.fill('#me','Ana');await a.click('#new:enabled');const code=(await a.textContent('.code')).trim();
+  for(const[p,n]of[[z,'<b>Zed'],[w,'Eve']]){await p.click('#mO');await p.fill('#me',n);await p.fill('#code',code);await p.click('#join:enabled');await p.waitForSelector('#say')}
+  await a.waitForSelector('#say');ok(/watching/.test(await say(w)),'third person watches');
+  const cur=()=>JSON.parse(docs['games/'+code].g);let hedged=false;
+  for(let i=0;i<120&&cur().phase==='play';i++){const s=cur(),p=[a,z][s.turn],m=E.think(s,'medium');
+    const f=(x,y)=>s.turn?[900-x,900-y]:[x,y];
+    if(m.h===undefined)await p.mouse.click(...await at(p,...f(m.to%9*100+50,Math.floor(m.to/9)*100+50)));else{hedged=true;const X=m.x*100+100,Y=m.y*100+100;await p.mouse.click(...await at(p,...f(m.h?X+8:X,m.h?Y:Y+8)))}
+    for(let k=0;k<20&&cur().n===s.n;k++)await p.waitForTimeout(40);if(cur().n===s.n)throw Error('stuck '+JSON.stringify([m,s]));await p.waitForTimeout(60);
+    if(i===9){await z.reload();await z.click('#mR');await z.waitForSelector('#say');await z.screenshot({path:S+'/online.png'})}}
+  await a.waitForTimeout(400);ok(cur().phase==='over'&&hedged&&/across/.test(await say(a))&&await say(a)===await say(z)&&await say(a)===await say(w),'full online game, with a reload, all screens agree');
+  await a.screenshot({path:S+'/win.png'});await z.click('#again');await a.waitForTimeout(400);ok(cur().hedges.length===0&&!/across/.test(await say(a)),'rematch')};
+for(const x of await Promise.allSettled([mouse(),touch(),online()]))if(x.reason){console.log('FAILED',x.reason.message);process.exitCode=1}
+console.log('page errors',errs,'screenshots',S);await b.close()})();
